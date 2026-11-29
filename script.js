@@ -38,7 +38,7 @@
     gsap.registerPlugin(ScrollTrigger);
     gsap.to(parallax.querySelector('img'), { yPercent: 18, scale: 1.16, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.35 } });
     gsap.fromTo('.hero-content h1', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 1.15, delay: .35, ease: 'power3.out' });
-    gsap.utils.toArray('.project-feature').forEach((el) => gsap.fromTo(el, { scale: .92, clipPath: 'inset(8% 5% 8% 5%)' }, { scale: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 35%', scrub: 1 } }));
+    gsap.utils.toArray('.project-feature').forEach((el) => gsap.fromTo(el, { scale: .92, clipPath: 'inset(8% 5% 8% 5%)' }, { scale: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 35%', scrub: 1.35 } }));
     // Desktop/tablet: vertical wheel progress becomes a horizontal, pinned project story.
     const gallery = document.querySelector('.project-gallery');
     const track = gallery?.querySelector('.project-grid');
