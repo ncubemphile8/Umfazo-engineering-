@@ -104,3 +104,15 @@ button,a{-webkit-tap-highlight-color:transparent}
 .contact-detail a:hover{color:var(--accent)}
 @media(max-width:900px){.main-nav a:after{bottom:-4px}}
 @media(prefers-reduced-motion:reduce){.site-progress{display:none}.main-nav a,.brand img,.equipment-shot img,.sector-item,.principle,.enquiry-submit{transition:none!important}}
+
+
+/* Performance and project gallery corrections */
+.project-gallery{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--accent) rgba(255,255,255,.12);-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.project-grid{transform:none!important;will-change:auto!important}
+.project-card{scroll-snap-align:start;backface-visibility:hidden}
+.project-card img{content-visibility:auto}
+@media(min-width:901px){.project-grid{padding-left:5.2vw;padding-right:5.2vw}.project-gallery{padding-bottom:8px}}
+@media(max-width:900px){.project-gallery{overflow-x:auto;overflow-y:hidden}.project-grid{width:max-content;display:flex;grid-template-columns:none;padding-bottom:14px}.project-card{width:72vw;flex:0 0 72vw}}
+@media(max-width:680px){.project-gallery{overflow:visible;scroll-snap-type:none}.project-grid{width:100%;display:grid;grid-template-columns:1fr;padding:0 6vw;gap:28px}.project-card{width:100%;flex:auto}.gallery-progress,.gallery-hint{display:none}}
+/* Keep quote CTAs as in-page actions, never opening a blank external tab. */
+.contact-cta{cursor:pointer}
