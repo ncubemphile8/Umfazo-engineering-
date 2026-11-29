@@ -27,7 +27,21 @@
       const target = document.querySelector(link.getAttribute('href'));
       if (!target) return;
       event.preventDefault();
-      if (lenis && !reduceMotion) lenis.scrollTo(target, { offset: -72, duration: 1.15 });
+      const brandedTransition = link.getAttribute('href') === '#projects' || link.getAttribute('href') === '#approach';
+      if (brandedTransition) {
+        const overlay = document.querySelector('.page-transition');
+        overlay?.classList.add('active');
+        if (lenis && !reduceMotion) lenis.stop();
+        window.setTimeout(() => {
+          if (lenis && !reduceMotion) {
+            lenis.scrollTo(target, { offset: -72, duration: 0.65, immediate: false });
+            lenis.start();
+          } else {
+            target.scrollIntoView({ behavior: 'auto', block: 'start' });
+          }
+          window.setTimeout(() => overlay?.classList.remove('active'), 420);
+        }, reduceMotion ? 0 : 520);
+      } else if (lenis && !reduceMotion) lenis.scrollTo(target, { offset: -72, duration: 1.15 });
       else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     });
   });
