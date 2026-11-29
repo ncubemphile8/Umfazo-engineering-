@@ -80,3 +80,27 @@ button,a{-webkit-tap-highlight-color:transparent}
 .transition-logo-wrap small{font:8px var(--mono);letter-spacing:.16em;color:#9d978b}
 @keyframes transition-scan{to{width:118px}}
 @media(prefers-reduced-motion:reduce){.page-transition,.transition-logo-wrap{transition:none}.page-transition.active .transition-line{animation:none;width:118px}}
+
+
+/* Cinematic motion system: nav feedback, scroll progress and image choreography */
+.site-progress{position:fixed;z-index:1300;top:0;left:0;right:0;height:2px;pointer-events:none;background:rgba(255,255,255,.08)}
+.site-progress span{display:block;width:100%;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left center;will-change:transform}
+.main-nav a{position:relative;transition:color .3s ease}
+.main-nav a:after{content:"";position:absolute;left:0;right:100%;bottom:-8px;height:1px;background:var(--accent);transition:right .35s cubic-bezier(.2,.8,.2,1)}
+.main-nav a:hover,.main-nav a.active{color:var(--accent)}
+.main-nav a:hover:after,.main-nav a.active:after{right:0}
+.brand img{transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.brand:hover img{transform:rotate(-5deg) scale(1.06)}
+.project-feature,.equipment-shot,.approach-image{will-change:clip-path,transform}
+.equipment-shot img{transition:transform 1s cubic-bezier(.2,.8,.2,1),filter .6s ease}
+.equipment-shot:hover img{filter:saturate(1);transform:scale(1.065)}
+.sector-item,.principle{transition:padding .35s ease,border-color .35s ease}
+.sector-item:hover{padding-left:12px;border-color:var(--accent)}
+.sector-item h3,.principle h3{transition:color .3s ease}
+.sector-item:hover h3,.principle:hover h3{color:var(--accent)}
+.enquiry-submit{transition:transform .3s ease,background .3s ease,box-shadow .3s ease}
+.enquiry-submit:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.22);background:#efd15e}
+.contact-detail a{transition:color .25s ease}
+.contact-detail a:hover{color:var(--accent)}
+@media(max-width:900px){.main-nav a:after{bottom:-4px}}
+@media(prefers-reduced-motion:reduce){.site-progress{display:none}.main-nav a,.brand img,.equipment-shot img,.sector-item,.principle,.enquiry-submit{transition:none!important}}
