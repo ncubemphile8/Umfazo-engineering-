@@ -97,10 +97,27 @@
     gsap.to(parallax.querySelector('img'), { yPercent: 18, scale: 1.16, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.35 } });
     gsap.fromTo('.hero-content h1', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 1.15, delay: .35, ease: 'power3.out' });
     gsap.utils.toArray('.project-feature').forEach((el) => gsap.fromTo(el, { scale: .92, clipPath: 'inset(8% 5% 8% 5%)' }, { scale: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 35%', scrub: 1.35 } }));
-    // The project gallery uses native horizontal scrolling for smooth, responsive touch and trackpad control.
+    // Desktop: restore the pinned, vertical-wheel-to-horizontal project journey.
+    // Mobile/tablet retain native horizontal touch scrolling.
+    const gallery = document.querySelector('.project-gallery');
+    const track = gallery?.querySelector('.project-grid');
+    const progressBar = document.querySelector('.gallery-progress span');
+    if (gallery && track && window.matchMedia('(min-width: 901px)').matches) {
+      const getDistance = () => Math.max(0, track.scrollWidth - gallery.clientWidth + window.innerWidth * 0.08);
+      gsap.to(track, {
+        x: () => -getDistance(), ease: 'none',
+        scrollTrigger: {
+          trigger: gallery, start: 'top top+=100', end: () => '+=' + getDistance(),
+          pin: true, pinSpacing: true, scrub: 0.45, anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: self => { if (progressBar) progressBar.style.width = (self.progress * 100) + '%'; }
+        }
+      });
+      window.addEventListener('resize', () => ScrollTrigger.refresh(), { passive: true });
+    }
     gsap.utils.toArray('.capability').forEach((el, i) => gsap.from(el, { x: i % 2 ? 35 : -35, opacity: 0, duration: 1.05, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
     // Cinematic section choreography: masked imagery, staggered process steps and depth.
-    gsap.utils.toArray('.equipment-shot,.approach-image,.project-feature').forEach(el => {
+    gsap.utils.toArray('.equipment-shot,.approach-image').forEach(el => {
       gsap.fromTo(el, { clipPath: 'inset(12% 0 12% 0)', y: 28 }, {
         clipPath: 'inset(0% 0 0% 0)', y: 0, duration: 1.15, ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 88%' }
@@ -157,7 +174,8 @@
       data.get('scope') || ''
     ];
     const url = 'https://wa.me/263774460744?text=' + encodeURIComponent(fields.join('\n'));
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const popup = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!popup) window.location.href = url;
   });
 
 
