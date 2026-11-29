@@ -3,7 +3,10 @@
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lenis = null;
   const preloader = document.querySelector('.preloader');
-  const finishLoading = () => { preloader?.classList.add('done'); body.classList.remove('loading'); };\n  window.addEventListener('load', () => setTimeout(finishLoading, 450), { once: true });\n  // Never leave visitors behind the intro screen if a third-party asset stalls.\n  setTimeout(finishLoading, 3500);
+  const finishLoading = () => { preloader?.classList.add('done'); body.classList.remove('loading'); };
+  window.addEventListener('load', () => setTimeout(finishLoading, 450), { once: true });
+  // Never leave visitors behind the intro screen if a third-party asset stalls.
+  setTimeout(finishLoading, 3500);
 
   // Momentum-based smooth scrolling, with native behaviour retained for reduced-motion users.
   if (!reduceMotion && window.Lenis) {
@@ -18,7 +21,18 @@
   const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 35);
   onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
 
-  // Keep in-page navigation smooth while respecting reduced-motion preferences.\n  document.querySelectorAll('a[href^="#"]').forEach(link => {\n    link.addEventListener('click', event => {\n      const target = document.querySelector(link.getAttribute('href'));\n      if (!target) return;\n      event.preventDefault();\n      if (lenis && !reduceMotion) lenis.scrollTo(target, { offset: -72, duration: 1.15 });\n      else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });\n    });\n  });\n\n  const toggle = document.querySelector('.menu-toggle');
+  // Keep in-page navigation smooth while respecting reduced-motion preferences.
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', event => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (!target) return;
+      event.preventDefault();
+      if (lenis && !reduceMotion) lenis.scrollTo(target, { offset: -72, duration: 1.15 });
+      else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  const toggle = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.main-nav');
   toggle.addEventListener('click', () => {
     const open = toggle.getAttribute('aria-expanded') !== 'true';
@@ -67,6 +81,28 @@
   lightbox.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
   lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  // Prepare a structured enquiry in WhatsApp; the visitor reviews and sends it.
+  const enquiryForm = document.querySelector('#project-enquiry');
+  enquiryForm?.addEventListener('submit', event => {
+    event.preventDefault();
+    const data = new FormData(enquiryForm);
+    const fields = [
+      'Hello Umfazo Holdings, I would like to request a project quotation.',
+      '',
+      'Name: ' + (data.get('name') || ''),
+      'Company: ' + (data.get('company') || 'Not provided'),
+      'Email: ' + (data.get('email') || ''),
+      'Phone: ' + (data.get('phone') || 'Not provided'),
+      'Project location: ' + (data.get('location') || 'Not provided'),
+      'Type of work: ' + (data.get('type') || ''),
+      '',
+      'Project scope:',
+      data.get('scope') || ''
+    ];
+    const url = 'https://wa.me/263774460744?text=' + encodeURIComponent(fields.join('\n'));
+    window.open(url, '_blank', 'noopener,noreferrer');
+  });
 
   // Magnetic pointer response for primary calls to action.
   if (!reduceMotion && matchMedia('(pointer:fine)').matches) {
