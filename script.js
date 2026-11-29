@@ -1,0 +1,78 @@
+(() => {
+  const body = document.body;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lenis = null;
+  const preloader = document.querySelector('.preloader');
+  window.addEventListener('load', () => setTimeout(() => { preloader?.classList.add('done'); body.classList.remove('loading'); }, 650));
+
+  // Momentum-based smooth scrolling, with native behaviour retained for reduced-motion users.
+  if (!reduceMotion && window.Lenis) {
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1.35, lerp: 0.085 });
+    if (window.gsap) { gsap.ticker.add((time) => lenis.raf(time * 1000)); gsap.ticker.lagSmoothing(0); }
+    else { const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
+  }
+  body.classList.add('loading');
+  document.querySelector('#year').textContent = new Date().getFullYear();
+
+  const header = document.querySelector('.site-header');
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 35);
+  onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+
+  const toggle = document.querySelector('.menu-toggle');
+  const nav = document.querySelector('.main-nav');
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    nav.classList.toggle('open', open);
+  });
+  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }));
+
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+  }), { threshold: .12, rootMargin: '0px 0px -35px 0px' });
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = `${Math.min((i % 4) * 75, 225)}ms`; observer.observe(el); });
+
+  const parallax = document.querySelector('[data-parallax]');
+  if (parallax && !reduceMotion && window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.to(parallax.querySelector('img'), { yPercent: 18, scale: 1.16, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 } });
+    gsap.fromTo('.hero-content h1', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 1.15, delay: .35, ease: 'power3.out' });
+    gsap.utils.toArray('.project-feature').forEach((el) => gsap.fromTo(el, { scale: .92, clipPath: 'inset(8% 5% 8% 5%)' }, { scale: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 35%', scrub: 1 } }));
+    // Desktop/tablet: vertical wheel progress becomes a horizontal, pinned project story.
+    const gallery = document.querySelector('.project-gallery');
+    const track = gallery?.querySelector('.project-grid');
+    if (gallery && track && matchMedia('(min-width: 901px)').matches) {
+      const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 90);
+      const tween = gsap.to(track, { x: () => -distance(), ease: 'none', scrollTrigger: { trigger: gallery, start: 'top 22%', end: () => '+=' + distance(), pin: true, scrub: 1, invalidateOnRefresh: true, onUpdate: self => { const bar = document.querySelector('.gallery-progress span'); if (bar) bar.style.width = (self.progress * 100) + '%'; } } });
+      window.addEventListener('resize', () => ScrollTrigger.refresh(), { passive: true });
+    }
+    gsap.utils.toArray('.capability').forEach((el, i) => gsap.from(el, { x: i % 2 ? 35 : -35, opacity: 0, duration: .8, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+  } else if (parallax && !reduceMotion) {
+    window.addEventListener('scroll', () => { const y = Math.min(window.scrollY * .12, 100); parallax.style.transform = `translate3d(0,${y}px,0)`; }, { passive: true });
+  }
+  const glow = document.querySelector('.cursor-glow');
+  if (glow && matchMedia('(pointer:fine)').matches && !reduceMotion) {
+    window.addEventListener('pointermove', e => { glow.style.left = `${e.clientX}px`; glow.style.top = `${e.clientY}px`; glow.style.opacity = '.8'; }, { passive: true });
+    document.addEventListener('pointerleave', () => glow.style.opacity = '0');
+  }
+
+  const lightbox = document.querySelector('.lightbox');
+  const lightboxImg = lightbox.querySelector('img');
+  const closeLightbox = () => { lightbox.classList.remove('open'); document.body.style.overflow = ''; };
+  document.querySelectorAll('[data-lightbox]').forEach(card => card.addEventListener('click', () => {
+    const img = card.querySelector('img'); lightboxImg.src = card.dataset.lightbox; lightboxImg.alt = img?.alt || 'Umfazo project photograph';
+    lightbox.classList.add('open'); document.body.style.overflow = 'hidden';
+  }));
+  lightbox.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', e => { if (e.target === lightbox) closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  // Magnetic pointer response for primary calls to action.
+  if (!reduceMotion && matchMedia('(pointer:fine)').matches) {
+    document.querySelectorAll('.nav-cta,.contact-cta,.round-link').forEach((button) => {
+      button.addEventListener('pointermove', (event) => { const r = button.getBoundingClientRect(); const x = event.clientX - r.left - r.width / 2; const y = event.clientY - r.top - r.height / 2; button.style.transform = `translate(${x * .08}px,${y * .12}px)`; });
+      button.addEventListener('pointerleave', () => button.style.transform = '');
+    });
+  }
+})();
