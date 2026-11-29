@@ -29,9 +29,15 @@
   progress.innerHTML = '<span></span>';
   document.body.appendChild(progress);
   const progressFill = progress.querySelector('span');
+  let progressQueued = false;
   const updateProgress = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    progressFill.style.transform = 'scaleX(' + (max > 0 ? window.scrollY / max : 0) + ')';
+    if (progressQueued) return;
+    progressQueued = true;
+    requestAnimationFrame(() => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      progressFill.style.transform = 'scaleX(' + (max > 0 ? window.scrollY / max : 0) + ')';
+      progressQueued = false;
+    });
   };
   updateProgress();
   window.addEventListener('scroll', updateProgress, { passive: true });
@@ -91,14 +97,7 @@
     gsap.to(parallax.querySelector('img'), { yPercent: 18, scale: 1.16, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.35 } });
     gsap.fromTo('.hero-content h1', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 1.15, delay: .35, ease: 'power3.out' });
     gsap.utils.toArray('.project-feature').forEach((el) => gsap.fromTo(el, { scale: .92, clipPath: 'inset(8% 5% 8% 5%)' }, { scale: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 35%', scrub: 1.35 } }));
-    // Desktop/tablet: vertical wheel progress becomes a horizontal, pinned project story.
-    const gallery = document.querySelector('.project-gallery');
-    const track = gallery?.querySelector('.project-grid');
-    if (gallery && track && matchMedia('(min-width: 901px)').matches) {
-      const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 90);
-      const tween = gsap.to(track, { x: () => -distance(), ease: 'none', scrollTrigger: { trigger: gallery, start: 'top 22%', end: () => '+=' + distance(), pin: true, scrub: 1.45, invalidateOnRefresh: true, onUpdate: self => { const bar = document.querySelector('.gallery-progress span'); if (bar) bar.style.width = (self.progress * 100) + '%'; } } });
-      window.addEventListener('resize', () => ScrollTrigger.refresh(), { passive: true });
-    }
+    // The project gallery uses native horizontal scrolling for smooth, responsive touch and trackpad control.
     gsap.utils.toArray('.capability').forEach((el, i) => gsap.from(el, { x: i % 2 ? 35 : -35, opacity: 0, duration: 1.05, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
     // Cinematic section choreography: masked imagery, staggered process steps and depth.
     gsap.utils.toArray('.equipment-shot,.approach-image,.project-feature').forEach(el => {
@@ -161,11 +160,5 @@
     window.open(url, '_blank', 'noopener,noreferrer');
   });
 
-  // Magnetic pointer response for primary calls to action.
-  if (!reduceMotion && matchMedia('(pointer:fine)').matches) {
-    document.querySelectorAll('.nav-cta,.contact-cta,.round-link').forEach((button) => {
-      button.addEventListener('pointermove', (event) => { const r = button.getBoundingClientRect(); const x = event.clientX - r.left - r.width / 2; const y = event.clientY - r.top - r.height / 2; button.style.transform = `translate(${x * .08}px,${y * .12}px)`; });
-      button.addEventListener('pointerleave', () => button.style.transform = '');
-    });
-  }
+
 })();
