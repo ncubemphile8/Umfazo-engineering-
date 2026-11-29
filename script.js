@@ -7,7 +7,7 @@
 
   // Momentum-based smooth scrolling, with native behaviour retained for reduced-motion users.
   if (!reduceMotion && window.Lenis) {
-    lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1.35, lerp: 0.085 });
+    lenis = new Lenis({ duration: 1.35, smoothWheel: true, wheelMultiplier: 0.82, touchMultiplier: 1.15, lerp: 0.065 });
     if (window.gsap) { gsap.ticker.add((time) => lenis.raf(time * 1000)); gsap.ticker.lagSmoothing(0); }
     else { const raf = (time) => { lenis.raf(time); requestAnimationFrame(raf); }; requestAnimationFrame(raf); }
   }
@@ -31,12 +31,12 @@
   const observer = new IntersectionObserver(entries => entries.forEach(entry => {
     if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
   }), { threshold: .12, rootMargin: '0px 0px -35px 0px' });
-  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = `${Math.min((i % 4) * 75, 225)}ms`; observer.observe(el); });
+  document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = `${Math.min((i % 4) * 90, 270)}ms`; observer.observe(el); });
 
   const parallax = document.querySelector('[data-parallax]');
   if (parallax && !reduceMotion && window.gsap && window.ScrollTrigger) {
     gsap.registerPlugin(ScrollTrigger);
-    gsap.to(parallax.querySelector('img'), { yPercent: 18, scale: 1.16, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 } });
+    gsap.to(parallax.querySelector('img'), { yPercent: 18, scale: 1.16, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1.35 } });
     gsap.fromTo('.hero-content h1', { y: 34, opacity: 0 }, { y: 0, opacity: 1, duration: 1.15, delay: .35, ease: 'power3.out' });
     gsap.utils.toArray('.project-feature').forEach((el) => gsap.fromTo(el, { scale: .92, clipPath: 'inset(8% 5% 8% 5%)' }, { scale: 1, clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: el, start: 'top 88%', end: 'top 35%', scrub: 1 } }));
     // Desktop/tablet: vertical wheel progress becomes a horizontal, pinned project story.
@@ -44,10 +44,10 @@
     const track = gallery?.querySelector('.project-grid');
     if (gallery && track && matchMedia('(min-width: 901px)').matches) {
       const distance = () => Math.max(0, track.scrollWidth - window.innerWidth + 90);
-      const tween = gsap.to(track, { x: () => -distance(), ease: 'none', scrollTrigger: { trigger: gallery, start: 'top 22%', end: () => '+=' + distance(), pin: true, scrub: 1, invalidateOnRefresh: true, onUpdate: self => { const bar = document.querySelector('.gallery-progress span'); if (bar) bar.style.width = (self.progress * 100) + '%'; } } });
+      const tween = gsap.to(track, { x: () => -distance(), ease: 'none', scrollTrigger: { trigger: gallery, start: 'top 22%', end: () => '+=' + distance(), pin: true, scrub: 1.45, invalidateOnRefresh: true, onUpdate: self => { const bar = document.querySelector('.gallery-progress span'); if (bar) bar.style.width = (self.progress * 100) + '%'; } } });
       window.addEventListener('resize', () => ScrollTrigger.refresh(), { passive: true });
     }
-    gsap.utils.toArray('.capability').forEach((el, i) => gsap.from(el, { x: i % 2 ? 35 : -35, opacity: 0, duration: .8, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+    gsap.utils.toArray('.capability').forEach((el, i) => gsap.from(el, { x: i % 2 ? 35 : -35, opacity: 0, duration: 1.05, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
   } else if (parallax && !reduceMotion) {
     window.addEventListener('scroll', () => { const y = Math.min(window.scrollY * .12, 100); parallax.style.transform = `translate3d(0,${y}px,0)`; }, { passive: true });
   }
