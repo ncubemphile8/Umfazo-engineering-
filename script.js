@@ -19,7 +19,31 @@
 
   const header = document.querySelector('.site-header');
   const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 35);
+
   onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+
+  // A fine progress line and active-section state make navigation feel connected.
+  const progress = document.createElement('div');
+  progress.className = 'site-progress';
+  progress.setAttribute('aria-hidden', 'true');
+  progress.innerHTML = '<span></span>';
+  document.body.appendChild(progress);
+  const progressFill = progress.querySelector('span');
+  const updateProgress = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    progressFill.style.transform = 'scaleX(' + (max > 0 ? window.scrollY / max : 0) + ')';
+  };
+  updateProgress();
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  const navLinks = [...document.querySelectorAll('.main-nav a')];
+  const navSections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const sectionObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+    });
+  }, { rootMargin: '-28% 0px -62% 0px' });
+  navSections.forEach(section => sectionObserver.observe(section));
 
   // Keep in-page navigation smooth while respecting reduced-motion preferences.
   document.querySelectorAll('a[href^="#"]').forEach(link => {
@@ -27,7 +51,7 @@
       const target = document.querySelector(link.getAttribute('href'));
       if (!target) return;
       event.preventDefault();
-      const brandedTransition = link.getAttribute('href') === '#projects' || link.getAttribute('href') === '#approach';
+      const brandedTransition = Boolean(link.closest('.main-nav') || link.classList.contains('nav-cta') || link.classList.contains('brand'));
       if (brandedTransition) {
         const overlay = document.querySelector('.page-transition');
         overlay?.classList.add('active');
@@ -76,6 +100,25 @@
       window.addEventListener('resize', () => ScrollTrigger.refresh(), { passive: true });
     }
     gsap.utils.toArray('.capability').forEach((el, i) => gsap.from(el, { x: i % 2 ? 35 : -35, opacity: 0, duration: 1.05, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+    // Cinematic section choreography: masked imagery, staggered process steps and depth.
+    gsap.utils.toArray('.equipment-shot,.approach-image,.project-feature').forEach(el => {
+      gsap.fromTo(el, { clipPath: 'inset(12% 0 12% 0)', y: 28 }, {
+        clipPath: 'inset(0% 0 0% 0)', y: 0, duration: 1.15, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%' }
+      });
+    });
+    gsap.from('.process-step', {
+      y: 38, opacity: 0, stagger: .13, duration: .8, ease: 'power3.out',
+      scrollTrigger: { trigger: '.process-track', start: 'top 78%' }
+    });
+    gsap.from('.metrics-strip > div', {
+      y: 22, opacity: 0, stagger: .12, duration: .75, ease: 'power3.out',
+      scrollTrigger: { trigger: '.metrics-strip', start: 'top 88%' }
+    });
+    gsap.utils.toArray('.section-kicker').forEach(el => {
+      gsap.from(el, { x: -24, opacity: 0, duration: .8, ease: 'power2.out',
+        scrollTrigger: { trigger: el, start: 'top 90%' } });
+    });
   } else if (parallax && !reduceMotion) {
     window.addEventListener('scroll', () => { const y = Math.min(window.scrollY * .12, 100); parallax.style.transform = `translate3d(0,${y}px,0)`; }, { passive: true });
   }
