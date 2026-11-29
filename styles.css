@@ -107,12 +107,12 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 
 /* Performance and project gallery corrections */
-.project-gallery{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--accent) rgba(255,255,255,.12);-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
-.project-grid{transform:none!important;will-change:auto!important}
-.project-card{scroll-snap-align:start;backface-visibility:hidden}
+.project-gallery{width:100%;overflow:visible;overscroll-behavior-x:contain}
+.project-grid{will-change:transform;backface-visibility:hidden}
+.project-card{backface-visibility:hidden}
 .project-card img{content-visibility:auto}
-@media(min-width:901px){.project-grid{padding-left:5.2vw;padding-right:5.2vw}.project-gallery{padding-bottom:8px}}
-@media(max-width:900px){.project-gallery{overflow-x:auto;overflow-y:hidden}.project-grid{width:max-content;display:flex;grid-template-columns:none;padding-bottom:14px}.project-card{width:72vw;flex:0 0 72vw}}
+@media(min-width:901px){.project-gallery{overflow:visible}.project-grid{padding-left:5.2vw;padding-right:5.2vw}}
+@media(max-width:900px){.project-gallery{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--accent) rgba(255,255,255,.12);-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}.project-grid{width:max-content;display:flex;grid-template-columns:none;padding-bottom:14px;transform:none!important;will-change:auto}.project-card{width:72vw;flex:0 0 72vw;scroll-snap-align:start}}
 @media(max-width:680px){.project-gallery{overflow:visible;scroll-snap-type:none}.project-grid{width:100%;display:grid;grid-template-columns:1fr;padding:0 6vw;gap:28px}.project-card{width:100%;flex:auto}.gallery-progress,.gallery-hint{display:none}}
-/* Keep quote CTAs as in-page actions, never opening a blank external tab. */
+/* Keep quote CTAs as in-page actions. */
 .contact-cta{cursor:pointer}
