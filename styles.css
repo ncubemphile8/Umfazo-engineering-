@@ -66,3 +66,17 @@ button,a{-webkit-tap-highlight-color:transparent}
 .form-note{grid-column:1/-1;font-size:9px;color:#9e988d;margin:-7px 0 0;line-height:1.6}
 @media(max-width:900px){.sectors-grid{gap:7%}.enquiry-panel{padding:32px;gap:6%}.equipment-shot{height:190px}}
 @media(max-width:680px){.sectors{padding-top:80px;padding-bottom:85px}.sectors-grid{grid-template-columns:1fr;gap:28px;padding-top:48px}.sectors-intro h2{font-size:clamp(45px,11vw,65px)}.equipment-gallery{margin-top:50px}.equipment-heading{display:block}.equipment-heading p{margin-top:10px}.equipment-grid{grid-template-columns:1fr;gap:12px}.equipment-shot{height:230px}.enquiry-panel{grid-template-columns:1fr;padding:25px 19px;gap:25px;margin-bottom:45px}.enquiry-form{grid-template-columns:1fr}.enquiry-form .full-field,.enquiry-submit,.form-note{grid-column:1}.enquiry-heading h3{font-size:48px}}
+
+
+/* Branded section transition for key navigation */
+.page-transition{position:fixed;inset:0;z-index:1200;background:#171715;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s ease,visibility .32s ease}
+.page-transition.active{opacity:1;visibility:visible;pointer-events:auto}
+.transition-logo-wrap{display:flex;align-items:center;flex-direction:column;gap:13px;transform:translateY(14px);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s ease}
+.page-transition.active .transition-logo-wrap{transform:translateY(0);opacity:1}
+.transition-logo-wrap img{width:112px;height:88px;object-fit:contain}
+.transition-line{height:2px;width:0;background:var(--accent);animation:none}
+.page-transition.active .transition-line{animation:transition-scan .55s ease .08s forwards}
+.transition-logo-wrap p{font:10px var(--mono);letter-spacing:.2em;color:var(--paper);margin:4px 0 0}
+.transition-logo-wrap small{font:8px var(--mono);letter-spacing:.16em;color:#9d978b}
+@keyframes transition-scan{to{width:118px}}
+@media(prefers-reduced-motion:reduce){.page-transition,.transition-logo-wrap{transition:none}.page-transition.active .transition-line{animation:none;width:118px}}
