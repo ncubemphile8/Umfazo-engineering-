@@ -3,7 +3,7 @@
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lenis = null;
   const preloader = document.querySelector('.preloader');
-  window.addEventListener('load', () => setTimeout(() => { preloader?.classList.add('done'); body.classList.remove('loading'); }, 650));
+  const finishLoading = () => { preloader?.classList.add('done'); body.classList.remove('loading'); };\n  window.addEventListener('load', () => setTimeout(finishLoading, 450), { once: true });\n  // Never leave visitors behind the intro screen if a third-party asset stalls.\n  setTimeout(finishLoading, 3500);
 
   // Momentum-based smooth scrolling, with native behaviour retained for reduced-motion users.
   if (!reduceMotion && window.Lenis) {
@@ -18,7 +18,7 @@
   const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 35);
   onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
 
-  const toggle = document.querySelector('.menu-toggle');
+  // Keep in-page navigation smooth while respecting reduced-motion preferences.\n  document.querySelectorAll('a[href^="#"]').forEach(link => {\n    link.addEventListener('click', event => {\n      const target = document.querySelector(link.getAttribute('href'));\n      if (!target) return;\n      event.preventDefault();\n      if (lenis && !reduceMotion) lenis.scrollTo(target, { offset: -72, duration: 1.15 });\n      else target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });\n    });\n  });\n\n  const toggle = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.main-nav');
   toggle.addEventListener('click', () => {
     const open = toggle.getAttribute('aria-expanded') !== 'true';
